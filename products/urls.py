@@ -6,7 +6,8 @@ app_name = 'products'
 
 urlpatterns = [
     path('', ProductListView.as_view(), name='product-list'),
-    path('<int:product_id>/', ProductDetailView.as_view(),
+
+    path('<slug:slug>/', ProductDetailView.as_view(),
          name='product-detail'),
 
     path('guides/', GuidesView.as_view(), name='guides'),
