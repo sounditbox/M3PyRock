@@ -6,6 +6,9 @@ class JournalizedModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        abstract = True
+
 
 class Product(JournalizedModel):
     CURRENCY = [
@@ -22,7 +25,13 @@ class Product(JournalizedModel):
     image = models.ImageField(upload_to='product_images/')
     slug = models.SlugField(unique=True)
     currency = models.CharField(max_length=3, choices=CURRENCY, default='USD')
-    category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True, related_name='products')
+    category = models.ForeignKey(
+        'Category',
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='products',
+    )
+    stock = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
@@ -32,13 +41,11 @@ class Product(JournalizedModel):
         return reverse('products:product-detail', kwargs={'slug': self.slug})
 
 
-class Category(models.Model):
+class Category(JournalizedModel):
     name = models.CharField(max_length=50)
     slug = models.SlugField(unique=True)
     parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True,
                                blank=True, related_name='subcategories')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = 'Category'
