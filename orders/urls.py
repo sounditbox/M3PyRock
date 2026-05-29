@@ -1,9 +1,14 @@
 from django.contrib import admin
 from django.urls import path, include
 
-from orders.views import cart_mock
+from orders.views import get_cart_view, add_to_cart, remove_from_cart_view, \
+    clear_cart_view
 
 app_name = 'orders'
 urlpatterns = [
-    path('cart/', cart_mock, name='cart')
+    path('cart/', get_cart_view, name='cart'),
+    path('cart/add/', add_to_cart, name='add_to_cart'),
+    path('cart/remove/', remove_from_cart_view,
+         name='remove_from_cart'),
+    path('cart/clear/', clear_cart_view, name='clear_cart'),
 ]

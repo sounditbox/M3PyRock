@@ -19,6 +19,15 @@ class Order(JournalizedModel):
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
     shipping_address = models.TextField()
 
+    def __str__(self):
+        return f"Order {self.id} by {self.user}"
+
+    def save(self, *args, **kwargs):
+        self.total_price = self.items.aggregate(
+            total_price=models.Sum('price')
+        )['total_price'] or 0
+        super().save(*args, **kwargs)
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE,
