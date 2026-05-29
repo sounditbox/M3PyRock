@@ -1,0 +1,22 @@
+from django import forms
+from orders.models import Order
+
+
+class CheckoutForm(forms.ModelForm):
+
+    class Meta:
+        model = Order
+        fields = ['full_name', 'phone', 'city', 'shipping_address', 'payment_method']
+        required = ['full_name', 'phone', 'city', 'shipping_address', 'payment_method']
+        widgets = {
+            'shipping_address': forms.Textarea(attrs={'rows': 5, 'class': 'Input', 'placeholder': '1 Ave, 42, apt. 6'}),
+            'payment_method': forms.RadioSelect(attrs={'class': 'Input'}),
+            'full_name': forms.TextInput(attrs={'class': 'Input', 'placeholder': 'John Doe'}),
+            'phone': forms.TextInput(attrs={'class': 'Input', 'placeholder': '+7 123 456 7890'}),
+            'city': forms.TextInput(attrs={'class': 'Input', 'placeholder': 'Tbilisi'}),
+        }
+
+
+
+
+
