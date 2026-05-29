@@ -38,7 +38,7 @@
                 </form>
             {% else %}
           <div class="quantity-counter" id="quantity-counter">
-              <form action="{% url 'orders:add_to_cart' %}сщвуч" method="post">
+              <form action="{% url 'orders:add_to_cart' %}?next={{ request.path }}" method="post">
                     {% csrf_token %}
                     <input type="hidden" name="product_id" value="{{ product.id }}">
                     <input type="hidden" name="quantity" value="{{ quantity|add:-1}}">
