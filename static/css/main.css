@@ -1980,3 +1980,36 @@ body.user-logged-in .header__user-actions {
     height: 44px;
     padding: 0 32px;
 }
+
+/*
+========================================
+    Django Messages styles
+========================================
+*/
+
+.error {
+    color: #dc3545;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+.success {
+    color: #35dc45;
+    background-color: #d7f8da;
+    border-color: #c6f5cb;
+}
+
+.info {
+    color: #333;
+    background-color: #111;
+    border-color: #444;
+}
+
+.warning {
+    background-color: yellow;
+    border-color: orange;
+}
+
+ul {
+    list-style-type: georgian
+}

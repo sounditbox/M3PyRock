@@ -63,3 +63,5 @@ class ProductDetailView(DetailView):
         context['cart'] = cart
         context['quantity'] = cart.get(str(self.object.id), {"quantity": 0})["quantity"]
         return context
+
+

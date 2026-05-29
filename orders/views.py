@@ -1,10 +1,10 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import send_mail
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.views.generic import FormView
 
@@ -17,14 +17,12 @@ from products.models import Product
 
 
 def get_cart_view(request):
-    cart = get_cart(request)
     items = get_cart_items(request)
     total = get_cart_total(request)
     return render(request, 'orders/cart.html', {'items': items, 'total': total})
 
 
 @require_POST
-@csrf_exempt
 def add_to_cart(request):
     # {1: {'price': price1, 'quantity': quantity1), ...}
     product_id = request.POST.get('product_id')
@@ -36,28 +34,27 @@ def add_to_cart(request):
 
     success, message = set_quantity(request, product, quantity)
     if success:
-        # messages.success(request, message)
+        messages.success(request, message)
         next_url = request.GET.get('next')
         if next_url:
             return redirect(next_url)
         return redirect('products:product-detail', product.slug)
-    # messages.error(request, 'message')
+    messages.error(request, message)
     return HttpResponse(message, status=400)
 
 
 @require_POST
-@csrf_exempt
 def remove_from_cart_view(request):
     product_id = request.POST.get('product_id')
     product = Product.objects.get(id=product_id)
     if not product:
+        messages.error(request, 'Product not found')
         return HttpResponse('Product not found', status=404)
     remove_from_cart(request, product)
     return redirect('orders:cart')
 
 
 @require_POST
-@csrf_exempt
 def clear_cart_view(request):
     clear_cart(request)
     return redirect('orders:cart')
@@ -93,6 +90,7 @@ class CheckoutView(LoginRequiredMixin, FormView):
         items = [(p, int(cart[str(p.id)]['quantity'])) for p in products]
         for product, quantity in items:
             if product.stock < quantity:
+                messages.error(self.request, f'Not enough stock for product: {product.name}')
                 raise ValueError('Not enough stock for product: ' + product.name)
             product.stock -= quantity
             product.save()
@@ -104,6 +102,7 @@ class CheckoutView(LoginRequiredMixin, FormView):
 
         order.status = 'paid'
         order.total_price = get_cart_total(self.request)
+        messages.success(self.request, 'Order placed successfully')
         return order
 
     def send_emails(self, order):
