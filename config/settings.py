@@ -107,3 +107,7 @@ PRODUCT_ALLOWED_SORTING = ['price', '-price', '-rating', 'created_at']
 
 CART_SESSION_KEY = 'cart'
 # {1: {'price': price1, 'quantity': quantity1), ...}
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'default@hopandbarley.com'
+ADMIN_EMAIL = 'admin@hopandbarley.com'

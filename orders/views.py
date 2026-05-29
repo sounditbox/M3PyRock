@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.mail import send_mail
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
@@ -7,6 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.views.generic import FormView
 
+from config.settings import DEFAULT_FROM_EMAIL, ADMIN_EMAIL
 from orders.cart import set_quantity, get_cart, remove_from_cart, clear_cart, \
     get_cart_items, get_cart_total
 from orders.forms import CheckoutForm
@@ -75,6 +77,7 @@ class CheckoutView(LoginRequiredMixin, FormView):
     def form_valid(self, form: CheckoutForm):
         order = self.create_order(form)
         order.save()
+        clear_cart(self.request)
         self.send_emails(order)
 
         return super().form_valid(form)
@@ -104,4 +107,17 @@ class CheckoutView(LoginRequiredMixin, FormView):
         return order
 
     def send_emails(self, order):
-        pass
+        send_mail(
+            'Order Placed',
+            f'Thank you for your order! Your order number is {order.id}',
+            DEFAULT_FROM_EMAIL,
+            [self.request.user.email],
+            fail_silently=False,
+        )
+        send_mail(
+            'New Order',
+            f'New order placed by {self.request.user.email}. Order number: {order.id}',
+            DEFAULT_FROM_EMAIL,
+            [ADMIN_EMAIL],
+            fail_silently=False,
+        )
